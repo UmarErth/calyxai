@@ -40,6 +40,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
+import { CodeWorkspace } from "./components/CodeWorkspace";
 import { fallbackTitleMatcher, loadConversationSearch, type TitleMatcher } from "./lib/conversationSearch";
 import {
   authRedirectUrl,
@@ -831,7 +832,7 @@ function App() {
           )}
           {view === "work" && (
             planRank[currentPlan] >= planRank.work
-              ? <Work desktop={isDesktopApp()} />
+              ? <Work desktop={isDesktopApp()} onDiscuss={(code) => { setInput(code); navigate("chat"); }} />
               : <section className="page work-locked">
                   <Code2 size={32} />
                   <p className="eyebrow accent">CALYX WORK</p>
@@ -1054,7 +1055,6 @@ function App() {
                   className={visualTheme === theme ? "active" : ""}
                   onClick={() => {
                     setVisualTheme(theme);
-                    setDark(theme !== "light" && theme !== "paper");
                   }}
                 >
                   {theme}
@@ -1347,6 +1347,7 @@ function Chat({
   } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [threadFilter, setThreadFilter] = useState("");
+  const [railTab, setRailTab] = useState<"conversations" | "theme">("conversations");
   const [matchesTitle, setMatchesTitle] = useState<TitleMatcher>(() => fallbackTitleMatcher);
   useEffect(() => {
     let mounted = true;
@@ -1430,6 +1431,12 @@ function Chat({
           drawerOpen ? "conversation-rail mobile-open" : "conversation-rail"
         }
       >
+        <div className="rail-tabs" aria-label="Sidebar sections">
+          <button aria-pressed={railTab === "conversations"} onClick={() => setRailTab("conversations")}>Conversations</button>
+          <button aria-pressed={railTab === "theme"} onClick={() => setRailTab("theme")}>Theme</button>
+          <button className="rail-tab-close" aria-label="Close sidebar" onClick={() => setDrawerOpen(false)}><X size={16} /></button>
+        </div>
+        {railTab === "conversations" ? <>
         <div className="conversation-heading">
           <span>
             <p>Conversations</p>
@@ -1488,24 +1495,23 @@ function Chat({
         ))}
         {!visibleThreads.length && <p className="conversation-empty">No conversations found.</p>}
         </div>
-        <div className="mobile-drawer-tools">
-          <button onClick={openAccount}>
-            <UserRound size={17} /> Account & personalization
-          </button>
-          <p>Theme</p>
-          <div className="drawer-themes">
-            {(
-              ["dark", "light", "paper", "midnight", "hacker"] as CalyxTheme[]
-            ).map((theme) => (
-              <button
-                key={theme}
-                className={visualTheme === theme ? "active" : ""}
-                onClick={() => setVisualTheme(theme)}
-              >
-                {theme}
+        </> : (
+          <div className="rail-theme-panel">
+            <h2>Appearance</h2>
+            <p>Choose a color style for this device.</p>
+            {(["dark", "light", "paper", "midnight", "hacker"] as CalyxTheme[]).map(theme => (
+              <button key={theme} className={visualTheme === theme ? "selected" : ""}
+                aria-pressed={visualTheme === theme} onClick={() => setVisualTheme(theme)}>
+                <span className={`theme-swatch swatch-${theme}`} />{theme}
+                {visualTheme === theme && <Check size={16} />}
               </button>
             ))}
           </div>
+        )}
+        <div className="rail-account">
+          <button onClick={() => { setDrawerOpen(false); openAccount(); }}>
+            <UserRound size={17} /> Account & personalization
+          </button>
         </div>
       </aside>
       <section className="dialogue-stage">
@@ -2424,19 +2430,7 @@ function Pricing({
     </section>
   );
 }
-function Work({ desktop }: { desktop: boolean }) {
-  const [draft, setDraft] = useState(() => localStorage.getItem("calyx-work-draft") || "");
-  const [filename, setFilename] = useState("workspace.ts");
-  const [reviewed, setReviewed] = useState(false);
-  useEffect(() => { localStorage.setItem("calyx-work-draft", draft); }, [draft]);
-  const exportDraft = () => {
-    const url = URL.createObjectURL(new Blob([draft], { type: "text/plain" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename.replace(/[^a-zA-Z0-9._-]/g, "_") || "workspace.txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+function Work({ desktop, onDiscuss }: { desktop: boolean; onDiscuss: (code: string) => void }) {
   return (
     <section className="page work">
       <div className="work-copy">
@@ -2483,17 +2477,7 @@ function Work({ desktop }: { desktop: boolean }) {
         </a>
       </div>
       {desktop ? (
-        <div className="work-editor">
-          <div className="task-top"><span>Code workspace</span><span>Local draft</span></div>
-          <label>File name<input value={filename} onChange={event => setFilename(event.target.value)} /></label>
-          <label>Code<textarea spellCheck={false} value={draft} onChange={event => { setDraft(event.target.value); setReviewed(false); }} placeholder="Write or paste code here…" /></label>
-          <div className="work-editor-actions">
-            <button onClick={exportDraft} disabled={!draft}>Export file</button>
-            <button onClick={() => setReviewed(!reviewed)} disabled={!draft}>{reviewed ? "Hide summary" : "Draft summary"}</button>
-          </div>
-          {reviewed && <p>{draft.split("\n").length} lines · {draft.length} characters</p>}
-          <small>Drafts are saved on this device. System execution is unavailable.</small>
-        </div>
+        <CodeWorkspace onDiscuss={onDiscuss} />
       ) : <div className="task-card">
         <div className="task-top">
           <span>Task preview</span>
