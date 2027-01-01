@@ -1214,12 +1214,11 @@ function Landing({
             Everywhere you work.
           </h2>
           <p>
-            Install the official Calyx app for your platform. Android 0.5.0 and
-            desktop 0.3.0 are available now.
+            Download the latest Calyx app for your platform from GitHub Releases.
           </p>
         </div>
         <div className="download-grid">
-          <a href="https://raw.githubusercontent.com/UmarErth/calyxai/main/public/fdroid/repo/ai.calyx.app_5.apk">
+          <a href="https://github.com/UmarErth/calyxai/releases/latest">
             <Smartphone />
             <span>
               <strong>Android APK</strong>
@@ -1227,15 +1226,7 @@ function Landing({
             </span>
             <Download size={18} />
           </a>
-          <a href="https://fdroid.link/#https://raw.githubusercontent.com/UmarErth/calyxai/main/public/fdroid/repo?fingerprint=9DF749C6D82AA3F26C3565003671441E3EDBD7A6518BBE63B8E87F074998513A">
-            <Download />
-            <span>
-              <strong>F-Droid repository</strong>
-              <small>Signed updates through your F-Droid client</small>
-            </span>
-            <ArrowRight size={18} />
-          </a>
-          <a href="https://github.com/UmarErth/calyxai/releases/download/v0.3.0/Calyx.Setup.0.3.0.exe">
+          <a href="https://github.com/UmarErth/calyxai/releases/latest">
             <Monitor />
             <span>
               <strong>Windows</strong>
@@ -1243,7 +1234,7 @@ function Landing({
             </span>
             <Download size={18} />
           </a>
-          <a href="https://github.com/UmarErth/calyxai/releases/download/v0.3.0/Calyx-0.3.0.AppImage">
+          <a href="https://github.com/UmarErth/calyxai/releases/latest">
             <Terminal />
             <span>
               <strong>Linux</strong>
