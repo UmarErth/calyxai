@@ -44,6 +44,7 @@ import {
   authRedirectUrl,
   closeNativeOAuth,
   isNativeApp,
+  isDesktopApp,
   listenForNativeAuth,
   openNativeOAuth,
 } from "./native";
@@ -278,12 +279,11 @@ function App() {
   const [personalInstructions, setPersonalInstructions] = useState("");
   const [integrations, setIntegrations] = useState<AppIntegration[]>([]);
   const [useApps, setUseApps] = useState(true);
-  const [dark, setDark] = useState(() => {
-    const saved = localStorage.getItem("calyx-theme");
-    return saved
-      ? saved === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const dark = visualTheme !== "light" && visualTheme !== "paper";
+  const setDark = (value: boolean | ((previous: boolean) => boolean)) => {
+    const next = typeof value === "function" ? value(dark) : value;
+    setVisualTheme(next ? "dark" : "light");
+  };
   const active = useMemo(
     () => threads.find((t) => t.id === activeId) ?? threads[0],
     [threads, activeId],
@@ -708,12 +708,14 @@ function App() {
             <nav>
               <button
                 className={view === "chat" ? "active" : ""}
+                data-navigation="chat"
                 onClick={() => navigate("chat")}
               >
                 Chat
               </button>
               <button
                 className={view === "work" ? "active" : ""}
+                data-navigation="work"
                 onClick={() => navigate("work")}
               >
                 Work
@@ -826,7 +828,17 @@ function App() {
               signedIn={Boolean(user)}
             />
           )}
-          {view === "work" && <Work />}
+          {view === "work" && (
+            planRank[currentPlan] >= planRank.work
+              ? <Work desktop={isDesktopApp()} />
+              : <section className="page work-locked">
+                  <Code2 size={32} />
+                  <p className="eyebrow accent">CALYX WORK</p>
+                  <h1>Your focused workspace.</h1>
+                  <p className="lede">Work is available on the Work and Unlimited plans.</p>
+                  <button className="primary" onClick={() => navigate("pricing")}>View plans</button>
+                </section>
+          )}
           {view === "humanizer" && (
             <Humanizer
               plan={currentPlan}
@@ -2409,7 +2421,19 @@ function Pricing({
     </section>
   );
 }
-function Work() {
+function Work({ desktop }: { desktop: boolean }) {
+  const [draft, setDraft] = useState(() => localStorage.getItem("calyx-work-draft") || "");
+  const [filename, setFilename] = useState("workspace.ts");
+  const [reviewed, setReviewed] = useState(false);
+  useEffect(() => { localStorage.setItem("calyx-work-draft", draft); }, [draft]);
+  const exportDraft = () => {
+    const url = URL.createObjectURL(new Blob([draft], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename.replace(/[^a-zA-Z0-9._-]/g, "_") || "workspace.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   return (
     <section className="page work">
       <div className="work-copy">
@@ -2455,7 +2479,19 @@ function Work() {
           <Github size={17} /> View extension source
         </a>
       </div>
-      <div className="task-card">
+      {desktop ? (
+        <div className="work-editor">
+          <div className="task-top"><span>Code workspace</span><span>Local draft</span></div>
+          <label>File name<input value={filename} onChange={event => setFilename(event.target.value)} /></label>
+          <label>Code<textarea spellCheck={false} value={draft} onChange={event => { setDraft(event.target.value); setReviewed(false); }} placeholder="Write or paste code here…" /></label>
+          <div className="work-editor-actions">
+            <button onClick={exportDraft} disabled={!draft}>Export file</button>
+            <button onClick={() => setReviewed(!reviewed)} disabled={!draft}>{reviewed ? "Hide summary" : "Draft summary"}</button>
+          </div>
+          {reviewed && <p>{draft.split("\n").length} lines · {draft.length} characters</p>}
+          <small>Drafts are saved on this device. System execution is unavailable.</small>
+        </div>
+      ) : <div className="task-card">
         <div className="task-top">
           <span>Task preview</span>
           <span className="live">
@@ -2472,8 +2508,8 @@ function Work() {
         <div className="task-step">
           <Chrome /> Open approved comparison tabs
         </div>
-        <button>Review next action</button>
-      </div>
+        <button onClick={() => window.open("https://github.com/UmarErth/calyxai/tree/main/extension", "_blank", "noopener,noreferrer")}>View extension source</button>
+      </div>}
     </section>
   );
 }

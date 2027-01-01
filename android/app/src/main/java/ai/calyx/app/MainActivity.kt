@@ -99,6 +99,24 @@ private fun CalyxExpressiveApp(webView: WebView) {
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     NavigationDrawerItem(
+                        label = { Text("Chat") },
+                        selected = false,
+                        onClick = {
+                            webView.runCalyxAction("document.querySelector('[data-navigation=chat]')?.click()")
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Work") },
+                        selected = false,
+                        onClick = {
+                            webView.runCalyxAction("document.querySelector('[data-navigation=work]')?.click()")
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
                         label = { Text("Account & personalization") },
                         selected = false,
                         onClick = {
