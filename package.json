@@ -7,6 +7,7 @@
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {
+    "rust:build": "node scripts/build-rust.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:native": "tsc -b && vite build --minify=false",

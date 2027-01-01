@@ -138,3 +138,90 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .work-editor { padding: 15px; }
   .work-editor textarea { min-height: 220px; }
 }
+
+/* Conversation layout */
+.cockpit {
+  grid-template-columns: clamp(220px, 20vw, 270px) minmax(0, 1fr);
+  height: auto;
+  min-height: 0;
+}
+.cockpit .context-rail { display: none; }
+.conversation-rail {
+  min-width: 0;
+  overflow: hidden;
+  padding: 20px 14px;
+  gap: 12px;
+}
+.conversation-rail > .conversation-heading { flex: 0 0 auto; }
+.conversation-heading p { font-size: 11px; letter-spacing: .08em; }
+.conversation-rail .rail-actions button { width: 32px; height: 32px; }
+.conversation-rail > .conversation-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.conversation-rail > .conversation-list > .thread-row {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) 32px;
+}
+.conversation-rail > .conversation-list .thread-row > button:first-child {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  align-content: center;
+}
+.conversation-rail .thread-row span { font-size: 10px; }
+.conversation-rail .delete-chat { width: 30px; height: 30px; }
+.dialogue-stage { min-width: 0; padding: 0 clamp(14px, 3vw, 40px) 14px; }
+.stage-header { gap: 12px; min-width: 0; }
+.stage-header > div:not(.stage-controls) { min-width: 0; flex: 1; }
+.stage-controls { flex: 0 0 auto; }
+.dialogue-stage .messages { width: 100%; overflow-x: hidden; }
+.message-body { min-width: 0; overflow-wrap: anywhere; }
+.message-body pre { max-width: 100%; overflow-x: auto; padding: 12px; background: var(--surface); border-radius: 10px; }
+.message-body pre code { overflow-wrap: normal; white-space: pre; }
+.message-body img { max-width: 100%; height: auto; }
+.dialogue-stage .composer { min-width: 0; }
+.composer textarea { min-width: 0; }
+.dialogue-stage .suggestions { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+.dialogue-stage .suggestions button { min-width: 0; }
+@media (max-width: 720px) {
+  .cockpit { grid-template-columns: minmax(0, 1fr); }
+  .conversation-rail { visibility: hidden; }
+  .conversation-rail.mobile-open { visibility: visible; }
+  .product-nav {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    flex: 0 0 auto;
+    padding: 8px 12px 0;
+    gap: 0 8px;
+  }
+  .product-nav .logo-button { flex: 1; }
+  .product-nav .header-actions { margin-left: auto; }
+  .product-nav nav {
+    order: 3;
+    display: flex;
+    flex: 1 0 100%;
+    max-width: 100%;
+    height: 42px;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .product-nav nav button { flex: 0 0 auto; font-size: 13px; }
+  .product-nav .user-chip { max-width: 130px; overflow: hidden; }
+  .dialogue-stage { padding: 0 12px 10px; }
+  .stage-header { height: 56px; flex-basis: 56px; gap: 6px; }
+  .stage-controls { gap: 4px; }
+  .dialogue-stage .messages { padding-top: 18px; scrollbar-gutter: auto; }
+  .dialogue-stage .suggestions { grid-template-columns: 1fr; }
+  .dialogue-stage .suggestions small { display: none; }
+  .dialogue-stage .empty-state h1 { font-size: clamp(34px, 10vw, 48px); }
+  .message { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .message .avatar { width: 28px; }
+}

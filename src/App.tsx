@@ -40,6 +40,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
+import { fallbackTitleMatcher, loadConversationSearch, type TitleMatcher } from "./lib/conversationSearch";
 import {
   authRedirectUrl,
   closeNativeOAuth,
@@ -1346,9 +1347,20 @@ function Chat({
   } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [threadFilter, setThreadFilter] = useState("");
-  const visibleThreads = threads.filter((thread) =>
-    thread.title.toLocaleLowerCase().includes(threadFilter.trim().toLocaleLowerCase()),
-  );
+  const [matchesTitle, setMatchesTitle] = useState<TitleMatcher>(() => fallbackTitleMatcher);
+  useEffect(() => {
+    let mounted = true;
+    void loadConversationSearch().then(matcher => {
+      if (mounted) setMatchesTitle(() => matcher);
+    }).catch(() => undefined);
+    return () => { mounted = false; };
+  }, []);
+  const visibleThreads = threads.filter(thread => matchesTitle(thread.title, threadFilter));
+  const startConversation = () => {
+    newThread();
+    setThreadFilter("");
+    setDrawerOpen(false);
+  };
   const addFiles = async (files: FileList | null) => {
     if (!files) return;
     const selected = Array.from(files).slice(0, 4);
@@ -1424,7 +1436,7 @@ function Chat({
             <small>{threads.length} saved</small>
           </span>
           <span className="rail-actions">
-            <button onClick={newThread} aria-label="New conversation">
+            <button onClick={startConversation} aria-label="New conversation">
               <SquarePen size={16} />
             </button>
             <button
@@ -1436,7 +1448,7 @@ function Chat({
             </button>
           </span>
         </div>
-        <button className="new-conversation" onClick={newThread}>
+        <button className="new-conversation" onClick={startConversation}>
           <SquarePen size={15} /> New conversation
         </button>
         <label className="conversation-filter">
