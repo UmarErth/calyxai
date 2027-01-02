@@ -6,4 +6,4 @@ document.querySelector('#share').addEventListener('click', async () => {
   await chrome.storage.session.set({ pageContext: result, sharedAt: Date.now() })
   state.innerHTML = '<span style="background:#718a6c"></span>Page shared for this session'
 })
-document.querySelector('#open').addEventListener('click', () => chrome.tabs.create({ url: 'http://localhost:5173' }))
+document.querySelector('#open').addEventListener('click', () => chrome.tabs.create({ url: 'https://calyxai.pages.dev/#chat' }))
