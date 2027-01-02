@@ -326,7 +326,7 @@ function App() {
   }, [toast]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-    document.documentElement.dataset.platform = nativeApp ? "native" : "web";
+    document.documentElement.dataset.platform = isDesktopApp() ? "desktop" : nativeApp ? "native" : "web";
     localStorage.setItem("calyx-theme", dark ? "dark" : "light");
   }, [dark]);
   useEffect(() => {
