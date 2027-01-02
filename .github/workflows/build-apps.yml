@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - 'desktop/**'
       - 'android/**'
+      - 'rust/**'
       - 'package.json'
       - 'package-lock.json'
     tags: ['v*']
