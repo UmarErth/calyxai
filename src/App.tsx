@@ -40,6 +40,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
+import { AppMarketplace, readMarketplaceDrafts, type AppListing } from "./components/AppMarketplace";
 import { CodeWorkspace } from "./components/CodeWorkspace";
 import { fallbackTitleMatcher, loadConversationSearch, type TitleMatcher } from "./lib/conversationSearch";
 import {
@@ -184,7 +185,7 @@ const planRank: Record<Plan, number> = {
   unlimited: 3,
 };
 
-const productViews = ["landing", "chat", "pricing", "work", "humanizer", "privacy", "terms"] as const;
+const productViews = ["landing", "chat", "pricing", "work", "apps", "humanizer", "privacy", "terms"] as const;
 type ProductView = (typeof productViews)[number];
 
 function Logo({ wordmark = true }: { wordmark?: boolean }) {
@@ -221,6 +222,8 @@ function App() {
         ? "pricing"
         : location.hash === "#humanizer"
           ? "humanizer"
+          : location.hash === "#apps"
+          ? "apps"
           : location.hash === "#work"
           ? "work"
           : location.hash === "#privacy"
@@ -280,6 +283,11 @@ function App() {
   const [personalName, setPersonalName] = useState("");
   const [personalInstructions, setPersonalInstructions] = useState("");
   const [integrations, setIntegrations] = useState<AppIntegration[]>([]);
+  const [marketDrafts, setMarketDrafts] = useState<AppListing[]>(readMarketplaceDrafts);
+  const marketListings: AppListing[] = integrationProviders
+    .filter(item => item.id !== "custom" && item.id !== "mcp")
+    .map(item => ({ id: item.id, name: item.name, description: item.note }));
+  const mentionApps = [...marketListings, ...marketDrafts];
   const [useApps, setUseApps] = useState(true);
   const dark = visualTheme !== "light" && visualTheme !== "paper";
   const setDark = (value: boolean | ((previous: boolean) => boolean)) => {
@@ -722,6 +730,7 @@ function App() {
               >
                 Work
               </button>
+              <button className={view === "apps" ? "active" : ""} onClick={() => navigate("apps")}>Apps</button>
               <button
                 className={view === "humanizer" ? "active" : ""}
                 onClick={() => navigate("humanizer")}
@@ -787,6 +796,8 @@ function App() {
               webSearch={webSearch}
               setWebSearch={setWebSearch}
               integrationCount={integrations.length}
+              mentionApps={mentionApps}
+              openMarketplace={() => navigate("apps")}
               useApps={useApps}
               setUseApps={setUseApps}
               researchStage={researchStage}
@@ -841,6 +852,13 @@ function App() {
                   <button className="primary" onClick={() => navigate("pricing")}>View plans</button>
                 </section>
           )}
+          {view === "apps" && <AppMarketplace
+            listings={marketListings} drafts={marketDrafts} onDrafts={setMarketDrafts}
+            plan={currentPlan} connectedNames={integrations.map(item => item.name)}
+            onMention={name => { setInput(input + (input && !/\s$/.test(input) ? " " : "") + "@" + name + " "); navigate("chat"); }}
+            onSettings={() => setModal(user ? "account" : "auth")}
+            onPlans={() => navigate("pricing")}
+          />}
           {view === "humanizer" && (
             <Humanizer
               plan={currentPlan}
@@ -1298,6 +1316,8 @@ function Chat({
   webSearch,
   setWebSearch,
   integrationCount,
+  mentionApps,
+  openMarketplace,
   useApps,
   setUseApps,
   researchStage,
@@ -1326,6 +1346,8 @@ function Chat({
   webSearch: boolean;
   setWebSearch: (v: boolean) => void;
   integrationCount: number;
+  mentionApps: AppListing[];
+  openMarketplace: () => void;
   useApps: boolean;
   setUseApps: (v: boolean) => void;
   researchStage: string;
@@ -1508,6 +1530,7 @@ function Chat({
             ))}
           </div>
         )}
+        <button className="rail-marketplace" onClick={() => { setDrawerOpen(false); openMarketplace(); }}><Blocks size={16} /> App marketplace</button>
         <div className="rail-account">
           <button onClick={() => { setDrawerOpen(false); openAccount(); }}>
             <UserRound size={17} /> Account & personalization
@@ -1681,6 +1704,16 @@ function Chat({
             ))}
           </div>
         )}
+        {(() => {
+          const match = input.match(/(?:^|\s)@([a-zA-Z0-9_-]*)$/);
+          if (!match) return null;
+          const matches = mentionApps.filter(app => app.id.includes(match[1].toLowerCase())).slice(0, 6);
+          return matches.length ? <div className="mention-picker" aria-label="App suggestions">
+            {matches.map(app => <button key={app.id} type="button" onClick={() => setInput(input.replace(/@[a-zA-Z0-9_-]*$/, "@" + app.id + " "))}>
+              <Blocks size={15} /> @{app.id} <small>{app.name}</small>
+            </button>)}
+          </div> : null;
+        })()}
         <form className="composer" onSubmit={send}>
           <input
             ref={fileRef}
