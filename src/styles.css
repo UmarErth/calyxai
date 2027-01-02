@@ -430,3 +430,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .work-usage progress { width: min(360px, 100%); accent-color: var(--accent); }
 .work-download { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; }
 .work-download h1, .work-download .lede { margin: 0; }
+
+.extension-guide { min-height: 0; overflow: auto; }
+.extension-guide h1 { font-size: clamp(38px, 5vw, 66px); margin: 8px 0; letter-spacing: -.04em; }
+.extension-guide .lede { margin-bottom: 18px; }
+.extension-guide-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.extension-guide-actions a { display: inline-flex; align-items: center; gap: 8px; }
+.extension-guide-actions .primary { width: auto; }
+.extension-steps { display: grid; gap: 12px; padding-left: 24px; max-width: 760px; margin: 28px 0; }
+.extension-steps li { padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.extension-steps p { color: var(--muted); margin: 5px 0 0; line-height: 1.5; }
+.extension-steps code { overflow-wrap: anywhere; }
+.extension-note { color: var(--muted); max-width: 760px; }

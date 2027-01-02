@@ -2517,16 +2517,28 @@ function Work({ desktop, plan, tokens, onDiscuss }: {
 }
 
 function ExtensionPage({ plan, onPlans }: { plan: Plan; onPlans: () => void }) {
-  return <section className="page work">
-    <div className="work-copy">
-      <p className="eyebrow accent">Calyx extension</p>
-      <h1>Chrome extension</h1>
-      <p className="lede">Explore the open-source extension for browser context and approved tasks.</p>
-      {planRank[plan] >= planRank.work ?
-        <a className="primary inline" href="https://github.com/UmarErth/calyxai/tree/main/extension" target="_blank" rel="noreferrer">
-          <Github size={17} /> View extension source
-        </a> : <button className="primary" onClick={onPlans}>Available on Work and Unlimited · View plans</button>}
+  return <section className="page extension-guide">
+    <p className="eyebrow accent">Calyx for Chrome</p>
+    <h1>Install the Chrome extension.</h1>
+    <p className="lede">Set up Calyx Work on your desktop browser using the source folder.</p>
+    <div className="extension-guide-actions">
+      <a className="primary inline" href="https://github.com/UmarErth/calyxai/archive/refs/heads/main.zip">
+        <Download size={17} /> Download source ZIP
+      </a>
+      <a href="https://github.com/UmarErth/calyxai/tree/main/extension" target="_blank" rel="noreferrer">
+        <Github size={16} /> View extension files
+      </a>
     </div>
+    <ol className="extension-steps">
+      <li><strong>Download and extract</strong><p>Download the ZIP and extract it. Open the extracted Calyx folder and locate <code>extension</code>.</p></li>
+      <li><strong>Open Chrome Extensions</strong><p>Enter <code>chrome://extensions</code> in Chrome’s address bar.</p></li>
+      <li><strong>Enable Developer mode</strong><p>Turn on Developer mode at the top of the Extensions page.</p></li>
+      <li><strong>Load the extension</strong><p>Select <b>Load unpacked</b> and choose the <code>extension</code> folder containing <code>manifest.json</code>.</p></li>
+      <li><strong>Pin Calyx Work</strong><p>Open Chrome’s puzzle-piece menu and pin Calyx Work to the toolbar.</p></li>
+    </ol>
+    <p className="extension-note">Keep the extracted folder in place while using the extension. For an updated version, replace its files and select Reload on the Extensions page.</p>
+    {planRank[plan] < planRank.work && <button className="primary" onClick={onPlans}>View Work and Unlimited plans</button>}
+    <p><a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked" target="_blank" rel="noreferrer">Chrome’s installation guide</a></p>
   </section>;
 }
 
