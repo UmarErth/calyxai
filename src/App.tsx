@@ -127,7 +127,7 @@ const plans: {
     price: "$10",
     note: "For doing, not just asking",
     features: [
-      "5,000 messages each day",
+      "100,000 tokens each day",
       "Calyx Work advanced reasoning",
       "Execution-grade system prompt",
       "Chrome extension",
@@ -140,7 +140,7 @@ const plans: {
     price: "$20",
     note: "For your whole working day",
     features: [
-      "Unlimited messages",
+      "Unlimited tokens",
       "Calyx Max intelligence",
       "Deepest reasoning profile",
       "Personalized AI instructions",
@@ -185,7 +185,7 @@ const planRank: Record<Plan, number> = {
   unlimited: 3,
 };
 
-const productViews = ["landing", "chat", "pricing", "work", "apps", "humanizer", "privacy", "terms"] as const;
+const productViews = ["landing", "chat", "pricing", "work", "extension", "apps", "humanizer", "privacy", "terms"] as const;
 type ProductView = (typeof productViews)[number];
 
 function Logo({ wordmark = true }: { wordmark?: boolean }) {
@@ -222,6 +222,8 @@ function App() {
         ? "pricing"
         : location.hash === "#humanizer"
           ? "humanizer"
+          : location.hash === "#extension"
+          ? "extension"
           : location.hash === "#apps"
           ? "apps"
           : location.hash === "#work"
@@ -300,6 +302,16 @@ function App() {
   );
 
   const currentPlan = (user?.app_metadata?.plan as Plan) || "free";
+  const [usageDay, setUsageDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [workTokens, setWorkTokens] = useState(0);
+  const usageKey = `calyx-work-tokens:${user?.id || "local"}:${usageDay}`;
+  useEffect(() => {
+    setWorkTokens(Math.max(0, Number(localStorage.getItem(usageKey)) || 0));
+  }, [usageKey]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setUsageDay(new Date().toISOString().slice(0, 10)), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   const displayName =
     user?.user_metadata?.username ||
     user?.user_metadata?.full_name ||
@@ -454,6 +466,15 @@ function App() {
     event?.preventDefault();
     const text = (preset ?? input).trim();
     if ((!text && !pendingAttachments.length) || busy) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const dailyKey = `calyx-work-tokens:${user?.id || "local"}:${today}`;
+    const usedToday = Math.max(0, Number(localStorage.getItem(dailyKey)) || 0);
+    const estimate = (value: string) => Math.ceil(value.length / 4);
+    const inputEstimate = estimate(text) + active.messages.reduce((sum, message) => sum + estimate(message.content), 0);
+    if (currentPlan === "work" && usedToday + inputEstimate >= 100000) {
+      setToast("Daily Work token allowance reached. Resets at midnight UTC.");
+      return;
+    }
     if (!online) return setToast("No network connection.");
     if (active.imageMode && (active.imageTurnsRemaining ?? 0) <= 0)
       return setToast(
@@ -552,6 +573,12 @@ function App() {
             message = payload.error;
         }
         throw new Error(message);
+      }
+      if (currentPlan === "work") {
+        const next = usedToday + inputEstimate + estimate(String(data.text || ""));
+        try { localStorage.setItem(dailyKey, String(next)); } catch { /* Storage may be unavailable. */ }
+        setUsageDay(today);
+        setWorkTokens(next);
       }
       const reply: Message = {
         id: uid(),
@@ -730,6 +757,7 @@ function App() {
               >
                 Work
               </button>
+              <button className={view === "extension" ? "active" : ""} data-navigation="extension" onClick={() => navigate("extension")}>Chrome extension</button>
               <button className={view === "apps" ? "active" : ""} onClick={() => navigate("apps")}>Apps</button>
               <button
                 className={view === "humanizer" ? "active" : ""}
@@ -798,6 +826,7 @@ function App() {
               integrationCount={integrations.length}
               mentionApps={mentionApps}
               openMarketplace={() => navigate("apps")}
+              openExtension={() => navigate("extension")}
               useApps={useApps}
               setUseApps={setUseApps}
               researchStage={researchStage}
@@ -843,7 +872,7 @@ function App() {
           )}
           {view === "work" && (
             planRank[currentPlan] >= planRank.work
-              ? <Work desktop={isDesktopApp()} onDiscuss={(code) => { setInput(code); navigate("chat"); }} />
+              ? <Work desktop={isDesktopApp()} plan={currentPlan} tokens={workTokens} onDiscuss={(code) => { setInput(code); navigate("chat"); }} />
               : <section className="page work-locked">
                   <Code2 size={32} />
                   <p className="eyebrow accent">CALYX WORK</p>
@@ -852,6 +881,7 @@ function App() {
                   <button className="primary" onClick={() => navigate("pricing")}>View plans</button>
                 </section>
           )}
+          {view === "extension" && <ExtensionPage plan={currentPlan} onPlans={() => navigate("pricing")} />}
           {view === "apps" && <AppMarketplace
             listings={marketListings} drafts={marketDrafts} onDrafts={setMarketDrafts}
             plan={currentPlan} connectedNames={integrations.map(item => item.name)}
@@ -1318,6 +1348,7 @@ function Chat({
   integrationCount,
   mentionApps,
   openMarketplace,
+  openExtension,
   useApps,
   setUseApps,
   researchStage,
@@ -1348,6 +1379,7 @@ function Chat({
   integrationCount: number;
   mentionApps: AppListing[];
   openMarketplace: () => void;
+  openExtension: () => void;
   useApps: boolean;
   setUseApps: (v: boolean) => void;
   researchStage: string;
@@ -1530,6 +1562,7 @@ function Chat({
             ))}
           </div>
         )}
+        <button className="rail-marketplace" onClick={() => { setDrawerOpen(false); openExtension(); }}><Chrome size={16} /> Chrome extension</button>
         <button className="rail-marketplace" onClick={() => { setDrawerOpen(false); openMarketplace(); }}><Blocks size={16} /> App marketplace</button>
         <div className="rail-account">
           <button onClick={() => { setDrawerOpen(false); openAccount(); }}>
@@ -2463,74 +2496,38 @@ function Pricing({
     </section>
   );
 }
-function Work({ desktop, onDiscuss }: { desktop: boolean; onDiscuss: (code: string) => void }) {
-  if (desktop) return <CodeWorkspace onDiscuss={onDiscuss} />;
-  return (
-    <section className="page work">
-      <div className="work-copy">
-        <p className="eyebrow accent">Calyx Work</p>
-        <h1>Turn a conversation into action.</h1>
-        <p className="lede">
-          A focused task canvas and open-source Chrome extension for browser
-          work you approve step by step.
-        </p>
-        <div className="work-list">
-          <div>
-            <Search />
-            <span>
-              <strong>Research with context</strong>
-              <small>
-                Collect and organize useful pages from the active tab.
-              </small>
-            </span>
-          </div>
-          <div>
-            <Chrome />
-            <span>
-              <strong>Browser actions, with consent</strong>
-              <small>Preview every proposed action before it runs.</small>
-            </span>
-          </div>
-          <div>
-            <Cpu />
-            <span>
-              <strong>Local-first control bridge</strong>
-              <small>
-                No silent background control and no broad host permissions.
-              </small>
-            </span>
-          </div>
-        </div>
-        <a
-          className="primary inline"
-          href="https://github.com/UmarErth/calyxai/tree/main/extension"
-          target="_blank"
-          rel="noreferrer"
-        >
+function Work({ desktop, plan, tokens, onDiscuss }: {
+  desktop: boolean; plan: Plan; tokens: number; onDiscuss: (code: string) => void;
+}) {
+  const usage = <div className="work-usage">
+    <strong>{plan === "unlimited" ? "Unlimited tokens" : `${tokens.toLocaleString()} / 100,000 tokens today`}</strong>
+    <small>{plan === "unlimited" ? "No Calyx daily token cap." : "Estimated on this device · resets at midnight UTC"}</small>
+    {plan === "work" && <progress max={100000} value={Math.min(tokens, 100000)} />}
+  </div>;
+  if (desktop) return <div className="work-shell">{usage}<CodeWorkspace onDiscuss={onDiscuss} /></div>;
+  return <section className="page work-download">
+    <p className="eyebrow accent">Calyx Work</p>
+    <h1>Get the desktop app.</h1>
+    <p className="lede">Use the coding workspace on Windows or Linux with your Work or Unlimited account.</p>
+    {usage}
+    <a className="primary inline" href="https://github.com/UmarErth/calyxai/releases/latest" target="_blank" rel="noreferrer">
+      <Download size={17} /> Get the desktop app
+    </a>
+  </section>;
+}
+
+function ExtensionPage({ plan, onPlans }: { plan: Plan; onPlans: () => void }) {
+  return <section className="page work">
+    <div className="work-copy">
+      <p className="eyebrow accent">Calyx extension</p>
+      <h1>Chrome extension</h1>
+      <p className="lede">Explore the open-source extension for browser context and approved tasks.</p>
+      {planRank[plan] >= planRank.work ?
+        <a className="primary inline" href="https://github.com/UmarErth/calyxai/tree/main/extension" target="_blank" rel="noreferrer">
           <Github size={17} /> View extension source
-        </a>
-      </div>
-      <div className="task-card">
-        <div className="task-top">
-          <span>Task preview</span>
-          <span className="live">
-            <i /> Ready
-          </span>
-        </div>
-        <h3>Compare project management tools</h3>
-        <div className="task-step done">
-          <Check /> Read the current page
-        </div>
-        <div className="task-step current">
-          <Sparkles /> Extract requirements
-        </div>
-        <div className="task-step">
-          <Chrome /> Open approved comparison tabs
-        </div>
-        <button onClick={() => window.open("https://github.com/UmarErth/calyxai/tree/main/extension", "_blank", "noopener,noreferrer")}>View extension source</button>
-      </div>
-    </section>
-  );
+        </a> : <button className="primary" onClick={onPlans}>Available on Work and Unlimited · View plans</button>}
+    </div>
+  </section>;
 }
 
 export default App;

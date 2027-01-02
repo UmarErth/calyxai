@@ -422,3 +422,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .mention-picker { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 760px; padding: 8px 0; }
 .mention-picker button { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .mention-picker small { color: var(--muted); }
+
+.work-shell { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.work-usage { display: grid; gap: 5px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.work-shell > .work-usage { border-radius: 0; border-width: 0 0 1px; }
+.work-usage small { color: var(--muted); }
+.work-usage progress { width: min(360px, 100%); accent-color: var(--accent); }
+.work-download { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; }
+.work-download h1, .work-download .lede { margin: 0; }

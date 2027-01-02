@@ -117,6 +117,15 @@ private fun CalyxExpressiveApp(webView: WebView) {
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     NavigationDrawerItem(
+                        label = { Text("Chrome extension") },
+                        selected = false,
+                        onClick = {
+                            webView.runCalyxAction("document.querySelector('[data-navigation=extension]')?.click()")
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    NavigationDrawerItem(
                         label = { Text("Account & personalization") },
                         selected = false,
                         onClick = {
