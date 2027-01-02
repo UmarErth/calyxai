@@ -4,7 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-apps.yml']
+    paths:
+      - '.github/workflows/build-apps.yml'
+      - 'src/**'
+      - 'desktop/**'
+      - 'package.json'
+      - 'package-lock.json'
     tags: ['v*']
 
 permissions:
