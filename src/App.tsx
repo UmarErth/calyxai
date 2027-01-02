@@ -2431,6 +2431,7 @@ function Pricing({
   );
 }
 function Work({ desktop, onDiscuss }: { desktop: boolean; onDiscuss: (code: string) => void }) {
+  if (desktop) return <CodeWorkspace onDiscuss={onDiscuss} />;
   return (
     <section className="page work">
       <div className="work-copy">
@@ -2476,9 +2477,7 @@ function Work({ desktop, onDiscuss }: { desktop: boolean; onDiscuss: (code: stri
           <Github size={17} /> View extension source
         </a>
       </div>
-      {desktop ? (
-        <CodeWorkspace onDiscuss={onDiscuss} />
-      ) : <div className="task-card">
+      <div className="task-card">
         <div className="task-top">
           <span>Task preview</span>
           <span className="live">
@@ -2496,7 +2495,7 @@ function Work({ desktop, onDiscuss }: { desktop: boolean; onDiscuss: (code: stri
           <Chrome /> Open approved comparison tabs
         </div>
         <button onClick={() => window.open("https://github.com/UmarErth/calyxai/tree/main/extension", "_blank", "noopener,noreferrer")}>View extension source</button>
-      </div>}
+      </div>
     </section>
   );
 }

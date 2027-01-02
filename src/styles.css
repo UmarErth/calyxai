@@ -307,3 +307,94 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .conversation-rail > .rail-tabs .rail-tab-close { display: grid; place-items: center; }
   .conversation-rail .conversation-heading .drawer-close { display: none!important; }
 }
+
+/* Desktop coding workspace */
+.work-studio {
+  display: grid;
+  grid-template-columns: clamp(190px, 19vw, 260px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  color: var(--ink);
+}
+.studio-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 14px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+.studio-brand, .studio-toolbar, .studio-toolbar > div, .studio-footer, .studio-primary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.studio-brand { font: 500 23px 'Source Serif 4 Variable', Georgia, serif; }
+.studio-sidebar button, .studio-toolbar button, .studio-footer button {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.studio-new, .studio-tasks button { display: flex; align-items: center; gap: 8px; text-align: left; }
+.studio-label { color: var(--muted); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; margin: 0; }
+.studio-tasks { display: grid; gap: 5px; }
+.studio-tasks button { width: 100%; background: transparent; border-color: transparent; }
+.studio-tasks button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-tasks button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--line); }
+.studio-main { min-width: 0; overflow: auto; }
+.studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: auto;
+  min-height: 85px;
+  padding: 16px clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--line);
+}
+.studio-header h1 { font-size: clamp(24px, 3vw, 38px); margin: 3px 0 0; overflow-wrap: anywhere; }
+.studio-badge { color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font-size: 11px; }
+.studio-content { display: grid; gap: 18px; padding: clamp(16px, 3vw, 40px); max-width: 1050px; margin: auto; }
+.studio-task, .studio-editor {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.studio-content label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.studio-content input, .studio-content textarea {
+  min-width: 0;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.studio-content textarea { resize: vertical; }
+.studio-primary {
+  justify-self: start;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+.studio-content button:disabled { opacity: .5; cursor: default; }
+.studio-content small { color: var(--muted); }
+.studio-toolbar, .studio-footer { justify-content: space-between; flex-wrap: wrap; }
+.studio-toolbar strong, .studio-footer button, .studio-toolbar button { display: inline-flex; align-items: center; gap: 6px; }
+.studio-code textarea { font: 14px/1.6 monospace; min-height: 240px; }
+@media (max-width: 720px) {
+  .work-studio { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .studio-sidebar { padding: 10px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .studio-tasks { display: flex; overflow-x: auto; }
+  .studio-tasks button { width: auto; flex: 0 0 auto; }
+}
